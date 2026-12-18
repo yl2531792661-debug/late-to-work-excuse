@@ -6,6 +6,7 @@ the shower, and getting ready so fast there was time to sit down.
 The last won: everyone has sat down "for one minute" fully dressed
 and lost twenty. It admits fault, needs no villain, and lands fast.
 Revised after a local run: 94 characters, well inside the gate.
+Verified locally: entry.txt holds exactly that one line.
 """
 import os
 
