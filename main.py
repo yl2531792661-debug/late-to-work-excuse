@@ -1,28 +1,64 @@
-"""One excuse for being late to work, for a make.fun bounty.
+#!/usr/bin/env python3
+"""Deliver a single tardiness alibi, capped at 160 characters.
 
-Angles drafted: negotiating with the alarm and losing best of three,
-GPS versus optimism, traffic holding a meeting, winning arguments in
-the shower, and getting ready so fast there was time to sit down.
-The last won: everyone has sat down "for one minute" fully dressed
-and lost twenty. It admits fault, needs no villain, and lands fast.
-Revised after a local run: 94 characters, well inside the gate.
-Verified locally: entry.txt holds exactly that one line.
+Design notes, in the order they actually mattered:
+
+1. The culprit had to be the speaker. Blaming a bus, a road, or a
+   phone battery reads as whining; confessing to a self-inflicted
+   blunder reads as comedy.
+2. The setup needed to sound almost virtuous. Being prepared ahead
+   of schedule is the opposite of the usual morning chaos, which
+   makes the collapse that follows funnier.
+3. The punchline had to arrive as a time distortion: a planned
+   sixty seconds quietly expanding into a much larger chunk of
+   the morning, with no alarm, nap, or scrolling session to blame.
+
+Earlier candidates leaned on gadgets and traffic. They were cut
+because a manager has heard every version of those. A chair,
+however, is an accomplice nobody suspects until it is too late.
+
+Running this module writes the chosen sentence to entry.txt inside
+whatever directory MAKEFUN_OUTPUT_DIR points at, defaulting to
+/output, and prints a short confirmation with the final length.
 """
+
+from pathlib import Path
 import os
 
-ENTRY = (
-    "Sorry I'm late — I got ready so fast I had time to sit down, "
-    "and sitting down was the mistake."
+# The whole submission. Two short beats: smug efficiency first,
+# then the minute that refused to stay a minute.
+LINE = (
+    "Sorry — I was ready early, so I sat down for exactly one "
+    "minute. That minute had other plans and brought twenty friends."
 )
+
+CHARACTER_LIMIT = 160
+OUTPUT_FILENAME = "entry.txt"
+
+
+def destination() -> Path:
+    """Resolve where the entry file should land."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / OUTPUT_FILENAME
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
-    assert 1 <= len(ENTRY) <= 160
-    print(f"entry written ({len(ENTRY)} chars)")
+    # Guard the bounty rule before anything touches disk, so a
+    # future edit that bloats the joke fails loudly instead of
+    # silently producing an ineligible file.
+    if not LINE.strip():
+        raise ValueError("the excuse cannot be blank")
+    if len(LINE) > CHARACTER_LIMIT:
+        raise ValueError(
+            f"excuse is {len(LINE)} characters; limit is {CHARACTER_LIMIT}"
+        )
+
+    target = destination()
+    # No trailing newline: the file should contain the excuse and
+    # nothing else, so a strict character counter sees one line.
+    target.write_text(LINE, encoding="utf-8")
+    print(f"saved excuse to {target} — {len(LINE)} of {CHARACTER_LIMIT} chars used")
 
 
 if __name__ == "__main__":
